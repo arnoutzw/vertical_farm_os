@@ -1,0 +1,1825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a2e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+<title>GrowOS — Vertical Farm Controller</title>
+<style>
+/* ═══════════════════════════════════════════
+   GrowOS — Botanical/Organic Theme
+   60×60cm DWC Vertical Farm Dashboard
+   ═══════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Botanical palette */
+  --bg-deep: #0d1a0d;
+  --bg-main: #132013;
+  --bg-card: #1a2e1a;
+  --bg-card-hover: #213821;
+  --bg-input: #0f1a0f;
+  --border: #2a4a2a;
+  --border-light: #3a5a3a;
+
+  /* Greens */
+  --green-50: #f0fdf0;
+  --green-100: #dcfce7;
+  --green-200: #bbf7d0;
+  --green-300: #86efac;
+  --green-400: #4ade80;
+  --green-500: #22c55e;
+  --green-600: #16a34a;
+  --green-700: #15803d;
+
+  /* Accent earth tones */
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.15);
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, 0.15);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, 0.15);
+  --violet: #a78bfa;
+  --violet-soft: rgba(167, 139, 250, 0.15);
+
+  /* Text */
+  --text-primary: #e8f5e8;
+  --text-secondary: #9aba9a;
+  --text-muted: #5a7a5a;
+
+  /* Misc */
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  height: 100%; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ── Layout Shell ── */
+.app-shell { display: flex; flex-direction: column; height: 100vh; }
+
+/* ── Top Bar ── */
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  background: var(--bg-main);
+  border-bottom: 1px solid var(--border);
+  z-index: 100;
+  flex-shrink: 0;
+}
+.topbar-brand {
+  display: flex; align-items: center; gap: 10px;
+}
+.topbar-logo {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--green-500), var(--green-700));
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+}
+.topbar-title { font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.topbar-subtitle { font-size: 11px; color: var(--text-muted); font-weight: 400; }
+.topbar-status {
+  display: flex; align-items: center; gap: 16px;
+}
+.status-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green-400);
+  box-shadow: 0 0 8px var(--green-400);
+  animation: pulse-dot 2s infinite;
+}
+.status-dot.offline { background: var(--rose); box-shadow: 0 0 8px var(--rose); animation: none; }
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.topbar-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; color: var(--text-secondary);
+}
+
+/* ── Main Content Area ── */
+.main-area {
+  display: flex; flex: 1; overflow: hidden;
+}
+
+/* ── Side Nav ── */
+.sidenav {
+  width: 64px; flex-shrink: 0;
+  background: var(--bg-main);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  align-items: center; padding: 12px 0;
+  gap: 4px;
+  overflow-y: auto;
+}
+.nav-btn {
+  width: 44px; height: 44px;
+  border: none; border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+  position: relative;
+}
+.nav-btn svg { width: 22px; height: 22px; }
+.nav-btn:hover { background: var(--bg-card); color: var(--text-secondary); }
+.nav-btn.active {
+  background: rgba(34, 197, 94, 0.12);
+  color: var(--green-400);
+}
+.nav-btn.active::before {
+  content: ''; position: absolute; left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 20px;
+  background: var(--green-400);
+  border-radius: 0 3px 3px 0;
+}
+.nav-separator {
+  width: 28px; height: 1px;
+  background: var(--border);
+  margin: 8px 0;
+}
+.nav-badge {
+  position: absolute; top: 4px; right: 4px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--rose);
+  color: #fff; font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Page Container ── */
+.page-container {
+  flex: 1; overflow-y: auto;
+  padding: 20px;
+  scroll-behavior: smooth;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Section Headers ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.3px;
+}
+.section-subtitle {
+  font-size: 13px; color: var(--text-muted); margin-top: 2px;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  transition: var(--transition);
+}
+.card:hover { border-color: var(--border-light); }
+
+/* ── Grid Layouts ── */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+@media (max-width: 900px) {
+  .grid-4, .grid-3 { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+  .sidenav { width: 52px; }
+  .page-container { padding: 12px; }
+}
+
+/* ── Sensor Tiles ── */
+.sensor-tile {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; flex-direction: column; gap: 8px;
+  position: relative; overflow: hidden;
+  transition: var(--transition);
+}
+.sensor-tile:hover { border-color: var(--border-light); transform: translateY(-1px); }
+.sensor-tile .tile-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+}
+.sensor-tile .tile-label {
+  font-size: 12px; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500;
+}
+.sensor-tile .tile-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 28px; font-weight: 700;
+  line-height: 1;
+}
+.sensor-tile .tile-unit {
+  font-size: 14px; font-weight: 400; color: var(--text-secondary);
+}
+.sensor-tile .tile-range {
+  font-size: 11px; color: var(--text-muted);
+}
+.sensor-tile .tile-bar {
+  height: 4px; border-radius: 2px;
+  background: var(--bg-input);
+  overflow: hidden; margin-top: 4px;
+}
+.sensor-tile .tile-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 0.8s ease;
+}
+.sensor-tile .tile-spark {
+  position: absolute; bottom: 0; right: 0;
+  width: 100px; height: 40px;
+  opacity: 0.3;
+}
+
+/* Color variants */
+.tile-green .tile-icon { background: rgba(34,197,94,0.12); color: var(--green-400); }
+.tile-green .tile-bar-fill { background: var(--green-400); }
+.tile-amber .tile-icon { background: var(--amber-soft); color: var(--amber); }
+.tile-amber .tile-bar-fill { background: var(--amber); }
+.tile-sky .tile-icon { background: var(--sky-soft); color: var(--sky); }
+.tile-sky .tile-bar-fill { background: var(--sky); }
+.tile-rose .tile-icon { background: var(--rose-soft); color: var(--rose); }
+.tile-rose .tile-bar-fill { background: var(--rose); }
+.tile-violet .tile-icon { background: var(--violet-soft); color: var(--violet); }
+.tile-violet .tile-bar-fill { background: var(--violet); }
+
+/* ── Toggle Switch ── */
+.toggle-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.toggle-row:last-child { border-bottom: none; }
+.toggle-info { display: flex; flex-direction: column; gap: 2px; }
+.toggle-label { font-size: 14px; font-weight: 500; }
+.toggle-desc { font-size: 12px; color: var(--text-muted); }
+.toggle {
+  width: 48px; height: 26px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  cursor: pointer;
+  position: relative;
+  transition: var(--transition);
+  flex-shrink: 0;
+}
+.toggle.on {
+  background: var(--green-600);
+  border-color: var(--green-500);
+}
+.toggle::after {
+  content: ''; position: absolute;
+  top: 2px; left: 2px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--text-primary);
+  transition: var(--transition);
+}
+.toggle.on::after { left: 24px; }
+
+/* ── Buttons ── */
+.btn {
+  padding: 8px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--bg-card-hover); border-color: var(--border-light); }
+.btn-primary {
+  background: var(--green-600);
+  border-color: var(--green-500);
+  color: #fff;
+}
+.btn-primary:hover { background: var(--green-500); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+.btn-danger { border-color: var(--rose); color: var(--rose); }
+.btn-danger:hover { background: rgba(251,113,133,0.1); }
+
+/* ── Input / Select ── */
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 500; }
+.form-input, .form-select {
+  padding: 8px 12px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit; font-size: 14px;
+  transition: var(--transition);
+}
+.form-input:focus, .form-select:focus {
+  outline: none;
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+}
+
+/* ── Range Slider ── */
+.range-slider {
+  -webkit-appearance: none; width: 100%; height: 6px;
+  border-radius: 3px; background: var(--bg-input);
+  outline: none;
+}
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--green-400);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(34,197,94,0.4);
+}
+
+/* ── Charts Area ── */
+.chart-container {
+  width: 100%; height: 200px;
+  position: relative;
+}
+.chart-container canvas { width: 100% !important; height: 100% !important; }
+
+/* ── Alerts Log ── */
+.alert-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+.alert-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  margin-top: 5px; flex-shrink: 0;
+}
+.alert-dot.critical { background: var(--rose); }
+.alert-dot.warning { background: var(--amber); }
+.alert-dot.info { background: var(--sky); }
+.alert-time { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.alert-msg { font-size: 13px; }
+
+/* ── Schedule Timeline ── */
+.timeline {
+  display: flex; height: 40px; border-radius: var(--radius-sm);
+  overflow: hidden; background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+.timeline-block {
+  height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 600;
+  color: rgba(255,255,255,0.8);
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.timeline-light { background: linear-gradient(135deg, #fbbf24, #f59e0b); }
+.timeline-dark { background: var(--bg-input); color: var(--text-muted); }
+
+/* ── Gauge ── */
+.gauge-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.gauge-svg { width: 120px; height: 70px; }
+.gauge-label { font-size: 12px; color: var(--text-muted); }
+
+/* ── Camera Feed ── */
+.camera-frame {
+  width: 100%; aspect-ratio: 16/9;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-muted);
+  font-size: 14px;
+  overflow: hidden;
+  position: relative;
+}
+.camera-frame img { width: 100%; height: 100%; object-fit: cover; }
+.camera-overlay {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 8px 12px;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  display: flex; justify-content: space-between; align-items: center;
+}
+.camera-timestamp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: rgba(255,255,255,0.7);
+}
+.camera-rec {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--rose); font-weight: 600;
+}
+.camera-rec::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--rose);
+  animation: pulse-dot 1s infinite;
+}
+
+/* ── Tabs ── */
+.tabs {
+  display: flex; gap: 4px;
+  background: var(--bg-input);
+  border-radius: var(--radius-sm);
+  padding: 3px;
+}
+.tab {
+  padding: 6px 14px;
+  border: none; border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit; font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tab.active { background: var(--bg-card); color: var(--text-primary); }
+.tab:hover:not(.active) { color: var(--text-secondary); }
+
+/* ── Plant Profiles ── */
+.plant-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex; gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  transition: var(--transition);
+}
+.plant-card:hover { border-color: var(--green-500); }
+.plant-card.selected { border-color: var(--green-400); background: rgba(34,197,94,0.05); }
+.plant-avatar {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(34,197,94,0.1);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px;
+}
+.plant-meta { flex: 1; }
+.plant-name { font-size: 15px; font-weight: 600; }
+.plant-strain { font-size: 12px; color: var(--text-muted); }
+.plant-day {
+  padding: 3px 8px;
+  background: var(--green-600);
+  border-radius: 10px;
+  font-size: 11px; font-weight: 600;
+  color: #fff;
+}
+
+/* ── Dose Log ── */
+.dose-row {
+  display: grid; grid-template-columns: 80px 1fr 80px 80px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; align-items: center;
+}
+.dose-row.header { color: var(--text-muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* ── Notification Toast ── */
+.toast-container {
+  position: fixed; top: 70px; right: 20px;
+  z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+}
+.toast {
+  padding: 12px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 10px;
+  font-size: 13px;
+  animation: slideIn 0.3s ease;
+  max-width: 320px;
+}
+.toast.warning { border-left: 3px solid var(--amber); }
+.toast.danger { border-left: 3px solid var(--rose); }
+.toast.success { border-left: 3px solid var(--green-400); }
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ── Grow Progress ── */
+.progress-track {
+  height: 8px; background: var(--bg-input);
+  border-radius: 4px; overflow: hidden;
+}
+.progress-fill {
+  height: 100%; border-radius: 4px;
+  background: linear-gradient(90deg, var(--green-600), var(--green-400));
+  transition: width 1s ease;
+}
+
+/* ── Misc ── */
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+.mb-24 { margin-bottom: 24px; }
+.gap-12 { gap: 12px; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.text-mono { font-family: 'JetBrains Mono', monospace; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.text-muted { color: var(--text-muted); }
+.text-green { color: var(--green-400); }
+.text-amber { color: var(--amber); }
+.text-rose { color: var(--rose); }
+.text-sky { color: var(--sky); }
+.w-full { width: 100%; }
+
+/* ── Leaf decoration ── */
+.leaf-bg {
+  position: fixed; bottom: -40px; right: -40px;
+  width: 300px; height: 300px;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: 0;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ Leaf Background Decoration ═══ -->
+<svg class="leaf-bg" viewBox="0 0 200 200" fill="currentColor">
+  <path d="M100 10 C60 40, 10 80, 10 130 C10 170, 50 190, 100 190 C150 190, 190 170, 190 130 C190 80, 140 40, 100 10Z" />
+  <line x1="100" y1="10" x2="100" y2="190" stroke="currentColor" stroke-width="1.5" opacity="0.5"/>
+  <path d="M100 50 C80 70, 40 80, 30 100" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <path d="M100 50 C120 70, 160 80, 170 100" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <path d="M100 90 C80 105, 50 115, 35 130" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <path d="M100 90 C120 105, 150 115, 165 130" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+</svg>
+
+<!-- ═══ Toast Container ═══ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="app-shell">
+
+  <!-- ═══ TOP BAR ═══ -->
+  <header class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-logo">&#127793;</div>
+      <div>
+        <div class="topbar-title">GrowOS</div>
+        <div class="topbar-subtitle">DWC Vertical Farm &bull; 60×60cm</div>
+      </div>
+    </div>
+    <div class="topbar-status">
+      <div class="flex items-center gap-12">
+        <span class="status-dot" id="connStatus"></span>
+        <span class="text-sm text-muted" id="connLabel">Connecting...</span>
+      </div>
+      <span class="topbar-time" id="clockDisplay">--:--:--</span>
+    </div>
+  </header>
+
+  <div class="main-area">
+
+    <!-- ═══ SIDE NAV ═══ -->
+    <nav class="sidenav">
+      <button class="nav-btn active" data-page="dashboard" title="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="nav-btn" data-page="climate" title="Climate">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/><circle cx="12" cy="12" r="4"/></svg>
+      </button>
+      <button class="nav-btn" data-page="nutrients" title="Nutrients">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/><path d="M12 6v12m-4-8h8"/></svg>
+      </button>
+      <button class="nav-btn" data-page="water" title="Reservoir">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+      </button>
+      <div class="nav-separator"></div>
+      <button class="nav-btn" data-page="schedule" title="Schedule">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      </button>
+      <button class="nav-btn" data-page="camera" title="Camera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </button>
+      <button class="nav-btn" data-page="plants" title="Plants">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 20h10M10 20c5.5-2.5 8-6.5 8-12-3 0-6 2-8 5-2-3-5-5-8-5 0 5.5 2.5 9.5 8 12z"/></svg>
+      </button>
+      <div class="nav-separator"></div>
+      <button class="nav-btn" data-page="alerts" title="Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="nav-badge" id="alertBadge" style="display:none">0</span>
+      </button>
+      <button class="nav-btn" data-page="settings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      </button>
+    </nav>
+
+    <!-- ═══ PAGE CONTAINER ═══ -->
+    <div class="page-container">
+
+      <!-- ══════════════════════════════════════ -->
+      <!--           DASHBOARD PAGE              -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page active" id="page-dashboard">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Dashboard</div>
+            <div class="section-subtitle">System overview &bull; all sensors nominal</div>
+          </div>
+          <div class="flex items-center gap-12">
+            <span class="text-xs text-muted">Last sync: <span id="lastSync" class="text-mono">--</span></span>
+            <button class="btn btn-sm" onclick="refreshData()">&#8635; Refresh</button>
+          </div>
+        </div>
+
+        <!-- Sensor Grid -->
+        <div class="grid-4 mb-20">
+          <div class="sensor-tile tile-amber">
+            <div class="tile-icon">&#127777;&#65039;</div>
+            <div class="tile-label">Air Temp</div>
+            <div class="tile-value"><span id="val-airtemp">24.3</span><span class="tile-unit">&deg;C</span></div>
+            <div class="tile-range">Target: 22-26&deg;C</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-airtemp" style="width:70%"></div></div>
+          </div>
+          <div class="sensor-tile tile-sky">
+            <div class="tile-icon">&#128167;</div>
+            <div class="tile-label">Humidity</div>
+            <div class="tile-value"><span id="val-humidity">62</span><span class="tile-unit">%</span></div>
+            <div class="tile-range">Target: 55-70%</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-humidity" style="width:62%"></div></div>
+          </div>
+          <div class="sensor-tile tile-green">
+            <div class="tile-icon">&#9878;&#65039;</div>
+            <div class="tile-label">pH Level</div>
+            <div class="tile-value"><span id="val-ph">5.8</span></div>
+            <div class="tile-range">Target: 5.5-6.5</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-ph" style="width:58%"></div></div>
+          </div>
+          <div class="sensor-tile tile-violet">
+            <div class="tile-icon">&#9889;</div>
+            <div class="tile-label">EC Level</div>
+            <div class="tile-value"><span id="val-ec">1.4</span><span class="tile-unit">mS</span></div>
+            <div class="tile-range">Target: 1.0-2.0 mS/cm</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-ec" style="width:55%"></div></div>
+          </div>
+          <div class="sensor-tile tile-sky">
+            <div class="tile-icon">&#127754;</div>
+            <div class="tile-label">Water Temp</div>
+            <div class="tile-value"><span id="val-watertemp">20.1</span><span class="tile-unit">&deg;C</span></div>
+            <div class="tile-range">Target: 18-22&deg;C</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-watertemp" style="width:65%"></div></div>
+          </div>
+          <div class="sensor-tile tile-green">
+            <div class="tile-icon">&#128166;</div>
+            <div class="tile-label">Water Level</div>
+            <div class="tile-value"><span id="val-waterlevel">78</span><span class="tile-unit">%</span></div>
+            <div class="tile-range">Min alert: 20%</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-waterlevel" style="width:78%"></div></div>
+          </div>
+          <div class="sensor-tile tile-amber">
+            <div class="tile-icon">&#9728;&#65039;</div>
+            <div class="tile-label">Light PPFD</div>
+            <div class="tile-value"><span id="val-ppfd">620</span><span class="tile-unit">&mu;mol</span></div>
+            <div class="tile-range">Target: 400-800 &mu;mol/m&sup2;/s</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-ppfd" style="width:68%"></div></div>
+          </div>
+          <div class="sensor-tile tile-rose">
+            <div class="tile-icon">&#128168;</div>
+            <div class="tile-label">CO&sup2;</div>
+            <div class="tile-value"><span id="val-co2">850</span><span class="tile-unit">ppm</span></div>
+            <div class="tile-range">Target: 800-1200 ppm</div>
+            <div class="tile-bar"><div class="tile-bar-fill" id="bar-co2" style="width:52%"></div></div>
+          </div>
+        </div>
+
+        <!-- Grow Progress -->
+        <div class="card mb-20">
+          <div class="flex justify-between items-center mb-12">
+            <div>
+              <div style="font-size:15px;font-weight:600;">Grow Cycle Progress</div>
+              <div class="text-xs text-muted">Basil &mdash; Vegetative Stage &bull; Day <span id="growDay">21</span> of 45</div>
+            </div>
+            <span class="plant-day" id="growStage">VEG</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="growProgress" style="width:47%"></div>
+          </div>
+          <div class="flex justify-between text-xs text-muted" style="margin-top:6px">
+            <span>Seedling</span><span>Vegetative</span><span>Harvest</span>
+          </div>
+        </div>
+
+        <!-- Quick Actions + Live Chart -->
+        <div class="grid-2 mb-20">
+          <div class="card">
+            <div style="font-size:15px;font-weight:600;margin-bottom:12px">Quick Actions</div>
+            <div class="flex flex-col" style="gap:8px">
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-label">&#128161; Grow Lights</span>
+                  <span class="toggle-desc">Samsung LM301H &bull; 150W</span>
+                </div>
+                <div class="toggle on" id="toggle-lights" onclick="toggleControl('lights')"></div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-label">&#127744; Exhaust Fan</span>
+                  <span class="toggle-desc">Inline 4" &bull; Auto climate</span>
+                </div>
+                <div class="toggle on" id="toggle-fan" onclick="toggleControl('fan')"></div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-label">&#128167; Air Pump</span>
+                  <span class="toggle-desc">DWC Aeration &bull; Always on</span>
+                </div>
+                <div class="toggle on" id="toggle-airpump" onclick="toggleControl('airpump')"></div>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-info">
+                  <span class="toggle-label">&#127810; CO&sup2; Valve</span>
+                  <span class="toggle-desc">Solenoid &bull; Auto at &lt;800ppm</span>
+                </div>
+                <div class="toggle" id="toggle-co2" onclick="toggleControl('co2')"></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-12">
+              <span style="font-size:15px;font-weight:600">24h Temperature</span>
+              <div class="tabs">
+                <button class="tab active" onclick="switchChart('temp')">Temp</button>
+                <button class="tab" onclick="switchChart('humidity')">RH</button>
+                <button class="tab" onclick="switchChart('ph')">pH</button>
+              </div>
+            </div>
+            <div class="chart-container">
+              <canvas id="mainChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Alerts Preview -->
+        <div class="card">
+          <div class="flex justify-between items-center mb-12">
+            <span style="font-size:15px;font-weight:600">Recent Alerts</span>
+            <button class="btn btn-sm" onclick="navigateTo('alerts')">View All</button>
+          </div>
+          <div id="dashAlerts"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--            CLIMATE PAGE               -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-climate">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Climate Control</div>
+            <div class="section-subtitle">Temperature, humidity, CO&sup2; &amp; airflow management</div>
+          </div>
+        </div>
+
+        <div class="grid-3 mb-20">
+          <div class="card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 120 70">
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--amber)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" id="gauge-temp" stroke-dashoffset="50"/>
+                <text x="60" y="55" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono" font-size="18" font-weight="700"><tspan id="gauge-temp-val">24.3</tspan>&deg;</text>
+              </svg>
+              <span class="gauge-label">Air Temperature</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 120 70">
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--sky)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" id="gauge-rh" stroke-dashoffset="60"/>
+                <text x="60" y="55" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono" font-size="18" font-weight="700"><tspan id="gauge-rh-val">62</tspan>%</text>
+              </svg>
+              <span class="gauge-label">Relative Humidity</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 120 70">
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--border)" stroke-width="8" stroke-linecap="round"/>
+                <path d="M10 65 A50 50 0 0 1 110 65" fill="none" stroke="var(--rose)" stroke-width="8" stroke-linecap="round" stroke-dasharray="157" id="gauge-co2" stroke-dashoffset="80"/>
+                <text x="60" y="55" text-anchor="middle" fill="var(--text-primary)" font-family="JetBrains Mono" font-size="18" font-weight="700"><tspan id="gauge-co2-val">850</tspan></text>
+                <text x="60" y="66" text-anchor="middle" fill="var(--text-muted)" font-size="8">ppm</text>
+              </svg>
+              <span class="gauge-label">CO&sup2; Level</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Setpoints -->
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Climate Setpoints</div>
+          <div class="grid-2" style="gap:20px">
+            <div class="form-group">
+              <label class="form-label">Target Temperature (&deg;C)</label>
+              <div class="flex items-center gap-12">
+                <input type="range" class="range-slider" min="18" max="32" value="24" id="set-temp" oninput="updateSetpoint('temp', this.value)">
+                <span class="text-mono" id="set-temp-val" style="min-width:36px">24&deg;</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Target Humidity (%)</label>
+              <div class="flex items-center gap-12">
+                <input type="range" class="range-slider" min="30" max="85" value="60" id="set-rh" oninput="updateSetpoint('rh', this.value)">
+                <span class="text-mono" id="set-rh-val" style="min-width:36px">60%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">CO&sup2; Target (ppm)</label>
+              <div class="flex items-center gap-12">
+                <input type="range" class="range-slider" min="400" max="1500" step="50" value="1000" id="set-co2" oninput="updateSetpoint('co2', this.value)">
+                <span class="text-mono" id="set-co2-val" style="min-width:60px">1000</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Fan Speed (%)</label>
+              <div class="flex items-center gap-12">
+                <input type="range" class="range-slider" min="0" max="100" value="60" id="set-fan" oninput="updateSetpoint('fan', this.value)">
+                <span class="text-mono" id="set-fan-val" style="min-width:36px">60%</span>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" onclick="applyClimate()">Apply Settings</button>
+            <button class="btn" onclick="resetClimate()" style="margin-left:8px">Reset to Defaults</button>
+          </div>
+        </div>
+
+        <!-- Climate Chart -->
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">Climate History (7 days)</div>
+          <div class="chart-container" style="height:250px">
+            <canvas id="climateChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--           NUTRIENTS PAGE              -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-nutrients">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Nutrient Management</div>
+            <div class="section-subtitle">pH, EC monitoring &amp; dosing control</div>
+          </div>
+        </div>
+
+        <div class="grid-2 mb-20">
+          <div class="sensor-tile tile-green" style="padding:24px">
+            <div class="tile-label">pH Level</div>
+            <div class="tile-value" style="font-size:42px"><span id="nut-ph">5.8</span></div>
+            <div class="tile-range">Optimal: 5.5 &ndash; 6.5</div>
+            <div class="tile-bar" style="height:8px;margin-top:12px"><div class="tile-bar-fill" id="nut-ph-bar" style="width:58%"></div></div>
+            <div class="flex gap-12" style="margin-top:12px">
+              <button class="btn btn-sm" onclick="doseAction('ph_down')">&#9660; pH Down</button>
+              <button class="btn btn-sm" onclick="doseAction('ph_up')">&#9650; pH Up</button>
+            </div>
+          </div>
+          <div class="sensor-tile tile-violet" style="padding:24px">
+            <div class="tile-label">EC Level</div>
+            <div class="tile-value" style="font-size:42px"><span id="nut-ec">1.4</span><span class="tile-unit">mS/cm</span></div>
+            <div class="tile-range">Optimal: 1.0 &ndash; 2.0 mS/cm</div>
+            <div class="tile-bar" style="height:8px;margin-top:12px"><div class="tile-bar-fill" id="nut-ec-bar" style="width:55%"></div></div>
+            <div class="flex gap-12" style="margin-top:12px">
+              <button class="btn btn-sm" onclick="doseAction('nutrient_a')">+ Grow A</button>
+              <button class="btn btn-sm" onclick="doseAction('nutrient_b')">+ Grow B</button>
+              <button class="btn btn-sm" onclick="doseAction('calmag')">+ CalMag</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dosing Config -->
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Auto-Dosing Configuration</div>
+          <div class="grid-2" style="gap:20px">
+            <div class="form-group">
+              <label class="form-label">pH Target</label>
+              <div class="flex items-center gap-12">
+                <input type="number" class="form-input" value="5.8" step="0.1" min="4.0" max="8.0" id="dose-ph-target">
+                <span class="text-xs text-muted">&plusmn; 0.3 tolerance</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">EC Target (mS/cm)</label>
+              <div class="flex items-center gap-12">
+                <input type="number" class="form-input" value="1.4" step="0.1" min="0.5" max="3.0" id="dose-ec-target">
+                <span class="text-xs text-muted">&plusmn; 0.2 tolerance</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dose Volume (ml)</label>
+              <input type="number" class="form-input" value="2" step="0.5" min="0.5" max="10" id="dose-volume">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Dosing Interval (min)</label>
+              <input type="number" class="form-input" value="15" step="5" min="5" max="120" id="dose-interval">
+            </div>
+          </div>
+          <div class="toggle-row" style="margin-top:16px;border-top:1px solid var(--border);padding-top:16px">
+            <div class="toggle-info">
+              <span class="toggle-label">Enable Auto-Dosing</span>
+              <span class="toggle-desc">System will automatically adjust pH and EC to targets</span>
+            </div>
+            <div class="toggle on" id="toggle-autodose" onclick="toggleControl('autodose')"></div>
+          </div>
+        </div>
+
+        <!-- Dose History -->
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">Dosing Log</div>
+          <div class="dose-row header">
+            <span>Time</span><span>Action</span><span>Volume</span><span>Result</span>
+          </div>
+          <div id="doseLog"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--           RESERVOIR PAGE              -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-water">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Reservoir Management</div>
+            <div class="section-subtitle">DWC water level, temperature &amp; circulation</div>
+          </div>
+        </div>
+
+        <!-- Reservoir Visual -->
+        <div class="card mb-20" style="text-align:center">
+          <svg viewBox="0 0 300 180" style="max-width:400px;margin:0 auto">
+            <!-- Tank outline -->
+            <rect x="40" y="20" width="220" height="140" rx="12" fill="none" stroke="var(--border-light)" stroke-width="2"/>
+            <!-- Water fill -->
+            <rect x="42" y="20" width="216" height="140" rx="11" fill="var(--bg-input)"/>
+            <rect x="42" id="water-fill-rect" y="52" width="216" height="106" rx="11" fill="rgba(56, 189, 248, 0.15)"/>
+            <animateTransform attributeName="transform" type="translate" values="0,0;2,0;0,0;-2,0;0,0" dur="4s" repeatCount="indefinite"/>
+            <!-- Water line -->
+            <path id="water-line" d="M42 52 Q80 48, 110 52 Q140 56, 170 52 Q200 48, 230 52 Q250 56, 258 52" fill="none" stroke="var(--sky)" stroke-width="2" opacity="0.6">
+              <animate attributeName="d" values="M42 52 Q80 48, 110 52 Q140 56, 170 52 Q200 48, 230 52 Q250 56, 258 52;M42 52 Q80 56, 110 52 Q140 48, 170 52 Q200 56, 230 52 Q250 48, 258 52;M42 52 Q80 48, 110 52 Q140 56, 170 52 Q200 48, 230 52 Q250 56, 258 52" dur="3s" repeatCount="indefinite"/>
+            </path>
+            <!-- Bubbles -->
+            <circle cx="100" cy="130" r="3" fill="rgba(56,189,248,0.3)">
+              <animate attributeName="cy" values="140;60" dur="3s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.5;0" dur="3s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="160" cy="120" r="2" fill="rgba(56,189,248,0.3)">
+              <animate attributeName="cy" values="130;55" dur="2.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.5;0" dur="2.5s" repeatCount="indefinite"/>
+            </circle>
+            <circle cx="200" cy="125" r="2.5" fill="rgba(56,189,248,0.3)">
+              <animate attributeName="cy" values="135;58" dur="3.5s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values="0.5;0" dur="3.5s" repeatCount="indefinite"/>
+            </circle>
+            <!-- Labels -->
+            <text x="150" y="95" text-anchor="middle" fill="var(--sky)" font-family="JetBrains Mono" font-size="24" font-weight="700"><tspan id="water-pct">78</tspan>%</text>
+            <text x="150" y="115" text-anchor="middle" fill="var(--text-muted)" font-size="10">WATER LEVEL</text>
+            <!-- Level markers -->
+            <text x="32" y="30" text-anchor="end" fill="var(--text-muted)" font-size="9">100%</text>
+            <text x="32" y="95" text-anchor="end" fill="var(--text-muted)" font-size="9">50%</text>
+            <text x="32" y="160" text-anchor="end" fill="var(--text-muted)" font-size="9">0%</text>
+          </svg>
+        </div>
+
+        <div class="grid-3 mb-20">
+          <div class="sensor-tile tile-sky">
+            <div class="tile-label">Water Temp</div>
+            <div class="tile-value"><span id="res-watertemp">20.1</span><span class="tile-unit">&deg;C</span></div>
+            <div class="tile-range">Optimal: 18-22&deg;C</div>
+          </div>
+          <div class="sensor-tile tile-green">
+            <div class="tile-label">Volume</div>
+            <div class="tile-value"><span id="res-volume">15.6</span><span class="tile-unit">L</span></div>
+            <div class="tile-range">Capacity: 20L</div>
+          </div>
+          <div class="sensor-tile tile-amber">
+            <div class="tile-label">Last Change</div>
+            <div class="tile-value" style="font-size:18px"><span id="res-lastchange">3 days ago</span></div>
+            <div class="tile-range">Recommended: every 7 days</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Pump Controls</div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">&#128167; Top-Off Pump</span>
+              <span class="toggle-desc">Auto-fills reservoir when level drops below threshold</span>
+            </div>
+            <div class="toggle on" id="toggle-topoff" onclick="toggleControl('topoff')"></div>
+          </div>
+          <div class="toggle-row">
+            <div class="toggle-info">
+              <span class="toggle-label">&#127754; Circulation Pump</span>
+              <span class="toggle-desc">Keeps nutrient solution well-mixed</span>
+            </div>
+            <div class="toggle on" id="toggle-circ" onclick="toggleControl('circ')"></div>
+          </div>
+          <div class="form-group" style="margin-top:16px">
+            <label class="form-label">Low Level Alert (%)</label>
+            <div class="flex items-center gap-12">
+              <input type="range" class="range-slider" min="10" max="50" value="20" id="set-lowlevel" oninput="document.getElementById('set-lowlevel-val').textContent=this.value+'%'">
+              <span class="text-mono" id="set-lowlevel-val">20%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--           SCHEDULE PAGE               -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-schedule">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Light Schedule</div>
+            <div class="section-subtitle">Photoperiod &amp; intensity programming</div>
+          </div>
+        </div>
+
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Current Schedule: 18/6 Vegetative</div>
+          <div class="timeline mb-16">
+            <div class="timeline-light" style="width:75%">LIGHTS ON &bull; 06:00 - 00:00</div>
+            <div class="timeline-dark" style="width:25%">OFF &bull; 00:00 - 06:00</div>
+          </div>
+          <div class="grid-2" style="gap:20px">
+            <div class="form-group">
+              <label class="form-label">Lights On</label>
+              <input type="time" class="form-input" value="06:00" id="sched-on">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Lights Off</label>
+              <input type="time" class="form-input" value="00:00" id="sched-off">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Light Intensity (%)</label>
+              <div class="flex items-center gap-12">
+                <input type="range" class="range-slider" min="0" max="100" value="80" id="sched-intensity" oninput="document.getElementById('sched-intensity-val').textContent=this.value+'%'">
+                <span class="text-mono" id="sched-intensity-val">80%</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Preset</label>
+              <select class="form-select" id="sched-preset" onchange="applyPreset(this.value)">
+                <option value="18/6">Vegetative (18/6)</option>
+                <option value="12/12">Flowering (12/12)</option>
+                <option value="20/4">Seedling (20/4)</option>
+                <option value="24/0">Clone (24/0)</option>
+                <option value="custom">Custom</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:16px">
+            <button class="btn btn-primary" onclick="saveSchedule()">Save Schedule</button>
+          </div>
+        </div>
+
+        <!-- Sunrise Simulation -->
+        <div class="card">
+          <div class="toggle-row" style="border-bottom:none">
+            <div class="toggle-info">
+              <span class="toggle-label">&#127773; Sunrise/Sunset Simulation</span>
+              <span class="toggle-desc">Gradually ramp light intensity over 30 minutes at on/off transitions</span>
+            </div>
+            <div class="toggle on" id="toggle-sunrise" onclick="toggleControl('sunrise')"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--            CAMERA PAGE                -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-camera">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Live Camera</div>
+            <div class="section-subtitle">Grow tent monitoring &bull; timelapse capture</div>
+          </div>
+          <div class="flex gap-12">
+            <button class="btn btn-sm" onclick="captureSnapshot()">&#128247; Snapshot</button>
+            <button class="btn btn-sm" id="btn-timelapse" onclick="toggleTimelapse()">&#9654; Start Timelapse</button>
+          </div>
+        </div>
+
+        <div class="camera-frame mb-20" id="cameraFeed">
+          <div style="text-align:center">
+            <div style="font-size:48px;margin-bottom:8px">&#127909;</div>
+            <div>Camera feed loading...</div>
+            <div class="text-xs text-muted" style="margin-top:4px">Connect to <span class="text-mono">http://&lt;pi-ip&gt;:8080/stream</span></div>
+          </div>
+          <div class="camera-overlay" style="display:none" id="cameraOverlay">
+            <span class="camera-timestamp" id="camTimestamp">--</span>
+            <span class="camera-rec" id="camRec" style="display:none">REC</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">Timelapse Gallery</div>
+          <div class="text-sm text-muted">Snapshots will appear here. Configure interval in Settings.</div>
+          <div id="timelapseGallery" class="grid-4" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--            PLANTS PAGE                -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-plants">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Plant Profiles</div>
+            <div class="section-subtitle">Manage grow cycles and crop profiles</div>
+          </div>
+          <button class="btn btn-primary" onclick="addPlant()">+ New Plant</button>
+        </div>
+
+        <div class="grid-2 mb-20" id="plantList">
+          <div class="plant-card selected">
+            <div class="plant-avatar">&#127807;</div>
+            <div class="plant-meta">
+              <div class="plant-name">Sweet Basil</div>
+              <div class="plant-strain">Genovese &bull; Started Feb 1</div>
+            </div>
+            <div class="plant-day">Day 21</div>
+          </div>
+          <div class="plant-card">
+            <div class="plant-avatar">&#129388;</div>
+            <div class="plant-meta">
+              <div class="plant-name">Butter Lettuce</div>
+              <div class="plant-strain">Bibb &bull; Started Jan 20</div>
+            </div>
+            <div class="plant-day">Day 33</div>
+          </div>
+          <div class="plant-card">
+            <div class="plant-avatar">&#127811;</div>
+            <div class="plant-meta">
+              <div class="plant-name">Cilantro</div>
+              <div class="plant-strain">Santo &bull; Started Feb 8</div>
+            </div>
+            <div class="plant-day">Day 14</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:12px">Active Profile: Sweet Basil</div>
+          <div class="grid-2" style="gap:16px">
+            <div>
+              <div class="text-xs text-muted mb-12">OPTIMAL CONDITIONS</div>
+              <div class="text-sm">Temp: 22&ndash;28&deg;C &bull; RH: 50&ndash;70%</div>
+              <div class="text-sm">pH: 5.5&ndash;6.5 &bull; EC: 1.0&ndash;1.6 mS/cm</div>
+              <div class="text-sm">Light: 14&ndash;18h/day &bull; PPFD: 400&ndash;600</div>
+            </div>
+            <div>
+              <div class="text-xs text-muted mb-12">GROW NOTES</div>
+              <div class="text-sm" style="color:var(--text-secondary)">Pinch growing tips at node 6 for bushier growth. Harvest outer leaves first. Watch for fusarium wilt in warm/humid conditions.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--            ALERTS PAGE                -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-alerts">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Alerts &amp; Notifications</div>
+            <div class="section-subtitle">System events and warnings</div>
+          </div>
+          <button class="btn btn-sm" onclick="clearAlerts()">Clear All</button>
+        </div>
+        <div id="alertsList"></div>
+      </div>
+
+      <!-- ══════════════════════════════════════ -->
+      <!--           SETTINGS PAGE               -->
+      <!-- ══════════════════════════════════════ -->
+      <div class="page" id="page-settings">
+        <div class="section-header mb-16">
+          <div>
+            <div class="section-title">Settings</div>
+            <div class="section-subtitle">System configuration &amp; connectivity</div>
+          </div>
+        </div>
+
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Connection</div>
+          <div class="grid-2" style="gap:16px">
+            <div class="form-group">
+              <label class="form-label">Raspberry Pi IP</label>
+              <input type="text" class="form-input" value="192.168.1.100" id="cfg-pi-ip">
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Port</label>
+              <input type="number" class="form-input" value="5000" id="cfg-port">
+            </div>
+            <div class="form-group">
+              <label class="form-label">WebSocket Port</label>
+              <input type="number" class="form-input" value="8765" id="cfg-ws-port">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Camera Stream URL</label>
+              <input type="text" class="form-input" value="/stream" id="cfg-cam-url">
+            </div>
+          </div>
+          <button class="btn btn-primary" style="margin-top:16px" onclick="saveSettings()">Save &amp; Reconnect</button>
+        </div>
+
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Alert Thresholds</div>
+          <div class="grid-2" style="gap:16px">
+            <div class="form-group">
+              <label class="form-label">Max Temperature (&deg;C)</label>
+              <input type="number" class="form-input" value="30" id="alert-maxtemp">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Min Temperature (&deg;C)</label>
+              <input type="number" class="form-input" value="18" id="alert-mintemp">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Humidity (%)</label>
+              <input type="number" class="form-input" value="80" id="alert-maxrh">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Min Water Level (%)</label>
+              <input type="number" class="form-input" value="20" id="alert-minwater">
+            </div>
+          </div>
+        </div>
+
+        <div class="card mb-20">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">Timelapse</div>
+          <div class="grid-2" style="gap:16px">
+            <div class="form-group">
+              <label class="form-label">Capture Interval (min)</label>
+              <input type="number" class="form-input" value="30" id="cfg-timelapse-interval">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Resolution</label>
+              <select class="form-select" id="cfg-cam-res">
+                <option value="1080p">1080p</option>
+                <option value="720p" selected>720p</option>
+                <option value="480p">480p</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-size:15px;font-weight:600;margin-bottom:16px">System</div>
+          <div class="text-sm text-muted mb-12">
+            GrowOS v1.0.0 &bull; Raspberry Pi 4B &bull; ESP32-WROOM-32
+          </div>
+          <div class="flex gap-12">
+            <button class="btn btn-sm" onclick="restartESP()">Restart ESP32</button>
+            <button class="btn btn-sm" onclick="exportData()">Export Data (CSV)</button>
+            <button class="btn btn-sm btn-danger" onclick="factoryReset()">Factory Reset</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /page-container -->
+  </div><!-- /main-area -->
+</div><!-- /app-shell -->
+
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+<script>
+/* ═══════════════════════════════════════════
+   GrowOS — Application Logic
+   ═══════════════════════════════════════════ */
+
+// ── State ──
+const state = {
+  connected: false,
+  ws: null,
+  sensors: {
+    airtemp: 24.3, humidity: 62, ph: 5.8, ec: 1.4,
+    watertemp: 20.1, waterlevel: 78, ppfd: 620, co2: 850
+  },
+  controls: {
+    lights: true, fan: true, airpump: true, co2: false,
+    autodose: true, topoff: true, circ: true, sunrise: true
+  },
+  alerts: [],
+  doseLog: [],
+  config: {
+    piIp: '192.168.1.100',
+    apiPort: 5000,
+    wsPort: 8765
+  }
+};
+
+// ── API Base URL ──
+function apiUrl() {
+  return `http://${state.config.piIp}:${state.config.apiPort}`;
+}
+
+// ── Navigation ──
+document.querySelectorAll('.nav-btn[data-page]').forEach(btn => {
+  btn.addEventListener('click', () => navigateTo(btn.dataset.page));
+});
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`.nav-btn[data-page="${page}"]`).classList.add('active');
+}
+
+// ── Clock ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clockDisplay').textContent = now.toLocaleTimeString('en-GB');
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── Toggle Controls ──
+function toggleControl(name) {
+  state.controls[name] = !state.controls[name];
+  const el = document.getElementById(`toggle-${name}`);
+  el.classList.toggle('on', state.controls[name]);
+  sendCommand('toggle', { device: name, state: state.controls[name] });
+  showToast(`${name} ${state.controls[name] ? 'ON' : 'OFF'}`, 'success');
+}
+
+// ── Setpoint Updates ──
+function updateSetpoint(type, value) {
+  const map = { temp: '°', rh: '%', co2: ' ppm', fan: '%' };
+  const suffix = map[type] || '';
+  document.getElementById(`set-${type}-val`).textContent = value + suffix;
+}
+
+function applyClimate() {
+  const settings = {
+    temp: document.getElementById('set-temp').value,
+    humidity: document.getElementById('set-rh').value,
+    co2: document.getElementById('set-co2').value,
+    fan_speed: document.getElementById('set-fan').value
+  };
+  sendCommand('climate_setpoints', settings);
+  showToast('Climate setpoints applied', 'success');
+}
+
+function resetClimate() {
+  document.getElementById('set-temp').value = 24;
+  document.getElementById('set-rh').value = 60;
+  document.getElementById('set-co2').value = 1000;
+  document.getElementById('set-fan').value = 60;
+  ['temp', 'rh', 'co2', 'fan'].forEach(t => updateSetpoint(t, document.getElementById(`set-${t}`).value));
+}
+
+// ── Dosing ──
+function doseAction(type) {
+  const volume = document.getElementById('dose-volume')?.value || 2;
+  sendCommand('dose', { type, volume_ml: parseFloat(volume) });
+  const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  state.doseLog.unshift({ time: now, action: type.replace('_', ' '), volume: volume + 'ml', result: 'OK' });
+  renderDoseLog();
+  showToast(`Dosed ${volume}ml ${type.replace('_', ' ')}`, 'success');
+}
+
+function renderDoseLog() {
+  const el = document.getElementById('doseLog');
+  if (!el) return;
+  el.innerHTML = state.doseLog.slice(0, 10).map(d => `
+    <div class="dose-row">
+      <span class="text-mono text-muted">${d.time}</span>
+      <span>${d.action}</span>
+      <span class="text-mono">${d.volume}</span>
+      <span class="text-green">${d.result}</span>
+    </div>
+  `).join('');
+}
+
+// ── Schedule Presets ──
+function applyPreset(preset) {
+  const presets = {
+    '18/6': { on: '06:00', off: '00:00' },
+    '12/12': { on: '06:00', off: '18:00' },
+    '20/4': { on: '04:00', off: '00:00' },
+    '24/0': { on: '00:00', off: '00:00' },
+    'custom': null
+  };
+  const p = presets[preset];
+  if (p) {
+    document.getElementById('sched-on').value = p.on;
+    document.getElementById('sched-off').value = p.off;
+  }
+}
+
+function saveSchedule() {
+  const sched = {
+    on_time: document.getElementById('sched-on').value,
+    off_time: document.getElementById('sched-off').value,
+    intensity: document.getElementById('sched-intensity').value,
+    preset: document.getElementById('sched-preset').value
+  };
+  sendCommand('schedule', sched);
+  showToast('Light schedule saved', 'success');
+}
+
+// ── Camera ──
+let timelapseRunning = false;
+function toggleTimelapse() {
+  timelapseRunning = !timelapseRunning;
+  const btn = document.getElementById('btn-timelapse');
+  btn.textContent = timelapseRunning ? '⏹ Stop Timelapse' : '▶ Start Timelapse';
+  sendCommand('timelapse', { active: timelapseRunning });
+}
+
+function captureSnapshot() {
+  sendCommand('snapshot', {});
+  showToast('Snapshot captured', 'success');
+}
+
+// ── Alerts ──
+function addAlert(level, message) {
+  const now = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+  state.alerts.unshift({ time: now, level, message });
+  renderAlerts();
+  updateAlertBadge();
+}
+
+function renderAlerts() {
+  const full = document.getElementById('alertsList');
+  const dash = document.getElementById('dashAlerts');
+  const html = (list) => list.map(a => `
+    <div class="alert-item">
+      <div class="alert-dot ${a.level}"></div>
+      <div style="flex:1">
+        <div class="alert-msg">${a.message}</div>
+        <div class="alert-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+
+  if (full) full.innerHTML = html(state.alerts);
+  if (dash) dash.innerHTML = html(state.alerts.slice(0, 3));
+}
+
+function updateAlertBadge() {
+  const badge = document.getElementById('alertBadge');
+  const count = state.alerts.filter(a => a.level !== 'info').length;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+  badge.textContent = count;
+}
+
+function clearAlerts() {
+  state.alerts = [];
+  renderAlerts();
+  updateAlertBadge();
+}
+
+// ── Toast Notifications ──
+function showToast(message, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  container.appendChild(toast);
+  setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 3000);
+}
+
+// ── Charts ──
+let mainChart, climateChart;
+
+function initCharts() {
+  const chartDefaults = {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: {
+        grid: { color: 'rgba(42,74,42,0.3)' },
+        ticks: { color: '#5a7a5a', font: { family: 'JetBrains Mono', size: 10 } }
+      },
+      y: {
+        grid: { color: 'rgba(42,74,42,0.3)' },
+        ticks: { color: '#5a7a5a', font: { family: 'JetBrains Mono', size: 10 } }
+      }
+    },
+    elements: {
+      point: { radius: 0 },
+      line: { tension: 0.4, borderWidth: 2 }
+    }
+  };
+
+  // Generate 24h sample data
+  const labels24h = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+  const tempData = labels24h.map((_, i) => {
+    const base = 24 + Math.sin(i / 24 * Math.PI * 2 - Math.PI / 2) * 2;
+    return +(base + (Math.random() - 0.5) * 1).toFixed(1);
+  });
+
+  const ctx1 = document.getElementById('mainChart').getContext('2d');
+  mainChart = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels: labels24h,
+      datasets: [{
+        data: tempData,
+        borderColor: '#f59e0b',
+        backgroundColor: 'rgba(245,158,11,0.08)',
+        fill: true
+      }]
+    },
+    options: { ...chartDefaults }
+  });
+
+  // 7-day climate chart
+  const labels7d = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const ctx2 = document.getElementById('climateChart').getContext('2d');
+  climateChart = new Chart(ctx2, {
+    type: 'line',
+    data: {
+      labels: labels7d,
+      datasets: [
+        {
+          label: 'Temp (°C)',
+          data: [23.8, 24.1, 24.5, 23.9, 24.3, 24.8, 24.3],
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245,158,11,0.05)',
+          fill: true, yAxisID: 'y'
+        },
+        {
+          label: 'Humidity (%)',
+          data: [65, 63, 60, 62, 58, 61, 62],
+          borderColor: '#38bdf8',
+          backgroundColor: 'rgba(56,189,248,0.05)',
+          fill: true, yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      ...chartDefaults,
+      plugins: {
+        legend: {
+          display: true,
+          labels: { color: '#9aba9a', font: { size: 11 }, boxWidth: 12 }
+        }
+      },
+      scales: {
+        ...chartDefaults.scales,
+        y: { ...chartDefaults.scales.y, position: 'left', title: { display: true, text: '°C', color: '#5a7a5a' } },
+        y1: { ...chartDefaults.scales.y, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: '%', color: '#5a7a5a' } }
+      }
+    }
+  });
+}
+
+function switchChart(type) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+
+  const labels = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+  const configs = {
+    temp: { color: '#f59e0b', base: 24, amp: 2, label: '°C' },
+    humidity: { color: '#38bdf8', base: 62, amp: 8, label: '%' },
+    ph: { color: '#22c55e', base: 5.8, amp: 0.3, label: 'pH' }
+  };
+  const cfg = configs[type];
+  const data = labels.map((_, i) => {
+    return +(cfg.base + Math.sin(i / 24 * Math.PI * 2 - 1) * cfg.amp + (Math.random() - 0.5) * cfg.amp * 0.3).toFixed(1);
+  });
+
+  mainChart.data.datasets[0].data = data;
+  mainChart.data.datasets[0].borderColor = cfg.color;
+  mainChart.data.datasets[0].backgroundColor = cfg.color.replace(')', ',0.08)').replace('rgb', 'rgba');
+  mainChart.update();
+}
+
+// ── Sensor Updates ──
+function updateSensorUI(sensors) {
+  Object.assign(state.sensors, sensors);
+  const s = state.sensors;
+
+  // Update values
+  const updates = {
+    'val-airtemp': s.airtemp, 'val-humidity': s.humidity,
+    'val-ph': s.ph, 'val-ec': s.ec,
+    'val-watertemp': s.watertemp, 'val-waterlevel': s.waterlevel,
+    'val-ppfd': s.ppfd, 'val-co2': s.co2,
+    'nut-ph': s.ph, 'nut-ec': s.ec,
+    'res-watertemp': s.watertemp, 'water-pct': s.waterlevel,
+    'gauge-temp-val': s.airtemp, 'gauge-rh-val': s.humidity, 'gauge-co2-val': s.co2
+  };
+  for (const [id, val] of Object.entries(updates)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = val;
+  }
+
+  // Update bars
+  const bars = {
+    'bar-airtemp': (s.airtemp - 15) / 25 * 100,
+    'bar-humidity': s.humidity,
+    'bar-ph': s.ph / 14 * 100,
+    'bar-ec': s.ec / 3 * 100,
+    'bar-watertemp': (s.watertemp - 10) / 20 * 100,
+    'bar-waterlevel': s.waterlevel,
+    'bar-ppfd': s.ppfd / 1000 * 100,
+    'bar-co2': s.co2 / 1500 * 100,
+    'nut-ph-bar': s.ph / 14 * 100,
+    'nut-ec-bar': s.ec / 3 * 100
+  };
+  for (const [id, pct] of Object.entries(bars)) {
+    const el = document.getElementById(id);
+    if (el) el.style.width = Math.min(100, Math.max(0, pct)) + '%';
+  }
+
+  // Update gauge arcs
+  const arcLen = 157;
+  const gTemp = document.getElementById('gauge-temp');
+  if (gTemp) gTemp.setAttribute('stroke-dashoffset', arcLen - (s.airtemp - 15) / 25 * arcLen);
+  const gRh = document.getElementById('gauge-rh');
+  if (gRh) gRh.setAttribute('stroke-dashoffset', arcLen - s.humidity / 100 * arcLen);
+  const gCo2 = document.getElementById('gauge-co2');
+  if (gCo2) gCo2.setAttribute('stroke-dashoffset', arcLen - s.co2 / 1500 * arcLen);
+
+  // Water fill rect
+  const wf = document.getElementById('water-fill-rect');
+  if (wf) {
+    const maxH = 140;
+    const fillH = maxH * (s.waterlevel / 100);
+    wf.setAttribute('y', 20 + maxH - fillH);
+    wf.setAttribute('height', fillH);
+  }
+
+  // Check thresholds
+  checkAlerts(s);
+
+  document.getElementById('lastSync').textContent = new Date().toLocaleTimeString('en-GB');
+}
+
+function checkAlerts(s) {
+  if (s.airtemp > 30) addAlert('critical', `High temperature: ${s.airtemp}°C — exceeds 30°C limit`);
+  if (s.airtemp < 18) addAlert('warning', `Low temperature: ${s.airtemp}°C — below 18°C threshold`);
+  if (s.humidity > 80) addAlert('warning', `High humidity: ${s.humidity}% — risk of mold`);
+  if (s.waterlevel < 20) addAlert('critical', `Low water level: ${s.waterlevel}% — refill reservoir`);
+  if (s.ph < 5.0 || s.ph > 7.0) addAlert('warning', `pH out of range: ${s.ph} — check dosing`);
+}
+
+// ── WebSocket Connection ──
+function connectWebSocket() {
+  const wsUrl = `ws://${state.config.piIp}:${state.config.wsPort}`;
+  try {
+    state.ws = new WebSocket(wsUrl);
+
+    state.ws.onopen = () => {
+      state.connected = true;
+      document.getElementById('connStatus').classList.remove('offline');
+      document.getElementById('connLabel').textContent = 'Connected';
+      showToast('Connected to GrowOS Hub', 'success');
+    };
+
+    state.ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        if (data.type === 'sensors') updateSensorUI(data.payload);
+        if (data.type === 'alert') addAlert(data.level, data.message);
+      } catch (e) { console.warn('WS parse error:', e); }
+    };
+
+    state.ws.onclose = () => {
+      state.connected = false;
+      document.getElementById('connStatus').classList.add('offline');
+      document.getElementById('connLabel').textContent = 'Disconnected';
+      setTimeout(connectWebSocket, 5000);
+    };
+
+    state.ws.onerror = () => {
+      state.connected = false;
+      document.getElementById('connStatus').classList.add('offline');
+      document.getElementById('connLabel').textContent = 'Connection Error';
+    };
+  } catch (e) {
+    console.warn('WS connection failed:', e);
+    document.getElementById('connStatus').classList.add('offline');
+    document.getElementById('connLabel').textContent = 'Offline (Demo)';
+    startDemoMode();
+  }
+}
+
+// ── REST API Commands ──
+async function sendCommand(command, payload) {
+  if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+    state.ws.send(JSON.stringify({ command, ...payload }));
+    return;
+  }
+  try {
+    await fetch(`${apiUrl()}/api/${command}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.warn('API call failed (demo mode):', e.message);
+  }
+}
+
+async function refreshData() {
+  try {
+    const res = await fetch(`${apiUrl()}/api/sensors`);
+    const data = await res.json();
+    updateSensorUI(data);
+  } catch (e) {
+    console.warn('Refresh failed, using simulated data');
+    simulateSensors();
+  }
+}
+
+// ── Demo / Simulation Mode ──
+function startDemoMode() {
+  document.getElementById('connLabel').textContent = 'Demo Mode';
+  addAlert('info', 'Running in demo mode — no hardware connected');
+  addAlert('info', 'Configure Raspberry Pi IP in Settings to connect');
+
+  // Seed dose log
+  state.doseLog = [
+    { time: '08:15', action: 'pH Down', volume: '2ml', result: 'OK' },
+    { time: '08:00', action: 'Nutrient A', volume: '3ml', result: 'OK' },
+    { time: '07:30', action: 'Nutrient B', volume: '3ml', result: 'OK' },
+    { time: '06:00', action: 'CalMag', volume: '1ml', result: 'OK' },
+  ];
+  renderDoseLog();
+
+  setInterval(simulateSensors, 3000);
+}
+
+function simulateSensors() {
+  const s = state.sensors;
+  const jitter = (val, range) => +(val + (Math.random() - 0.5) * range).toFixed(1);
+  updateSensorUI({
+    airtemp: jitter(s.airtemp, 0.4),
+    humidity: Math.round(jitter(s.humidity, 1)),
+    ph: jitter(s.ph, 0.05),
+    ec: jitter(s.ec, 0.05),
+    watertemp: jitter(s.watertemp, 0.2),
+    waterlevel: Math.max(10, Math.min(100, Math.round(jitter(s.waterlevel, 0.5)))),
+    ppfd: Math.round(jitter(s.ppfd, 10)),
+    co2: Math.round(jitter(s.co2, 15))
+  });
+}
+
+// ── Settings ──
+function saveSettings() {
+  state.config.piIp = document.getElementById('cfg-pi-ip').value;
+  state.config.apiPort = parseInt(document.getElementById('cfg-port').value);
+  state.config.wsPort = parseInt(document.getElementById('cfg-ws-port').value);
+  if (state.ws) state.ws.close();
+  connectWebSocket();
+  showToast('Settings saved, reconnecting...', 'info');
+}
+
+function restartESP() { sendCommand('esp_restart', {}); showToast('ESP32 restart signal sent', 'warning'); }
+function exportData() { sendCommand('export_csv', {}); showToast('Exporting data...', 'info'); }
+function factoryReset() { if (confirm('Reset all settings to defaults?')) { showToast('Factory reset initiated', 'danger'); } }
+function addPlant() { showToast('Plant profile editor coming soon', 'info'); }
+
+// ── PWA Service Worker ──
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+// ── Init ──
+window.addEventListener('DOMContentLoaded', () => {
+  initCharts();
+  connectWebSocket();
+  renderAlerts();
+  renderDoseLog();
+});
+</script>
+</body>
+</html>

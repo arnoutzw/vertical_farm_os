@@ -1,0 +1,24 @@
+{
+  "name": "GrowOS — Vertical Farm Controller",
+  "short_name": "GrowOS",
+  "description": "PWA Dashboard for DWC Vertical Farm powered by Raspberry Pi & ESP32",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0d1a0d",
+  "theme_color": "#1a2e1a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "categories": ["utilities", "productivity"],
+  "lang": "en"
+}
